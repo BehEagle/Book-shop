@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kitob Do'koni</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+    <img src="rasm1.png" width="100px" id="rasm1">
+    <a id="kitob" href="#">Kitoblar</a>
+    <div class="nav-links">
+        <a class="nav-link-custom" href="#">Merchandaylar</a>
+        <a class="nav-link-custom" href="#">Yangiliklar</a>
+    </div>
+    <div class="nav-right">
+        <input type="text" id="searchInput" placeholder="Kitob yoki muallif..." />
+        <button class="btn btn-outline-light btn-sm">Qidirish</button>
+        <button class="btn-theme" onclick="toggleTheme()" id="themeBtn">Dark</button>
+        <button class="btn-user" id="userBtn" style="display:none" onclick="showUserInfo()">👤 <span id="userNameDisplay"></span></button>
+        <button class="btn-logout-user" id="logoutUserBtn" style="display:none" onclick="logoutUser()">Chiqish</button>
+        <button class="btn-admin" onclick="openAdmin()">Admin</button>
+    </div>
+</nav>
+
+<!-- CAROUSEL -->
+<div id="carouselMain" class="carousel slide" data-bs-ride="carousel">
+    <div class="carousel-inner">
+        <div class="carousel-item active">
+            <div class="carousel-item-inner" id="carousel1">
+                <div>
+                    <h2>Yangi kitoblar keldi!</h2>
+                   <h6 style="color: white; font-size: 26px; font-weight: 900;">+1000 dan ortiq kitoblar</h6>
+                    <button class="btn btn-warning btn-sm fw-bold">Ko'rish</button>
+                </div>
+            </div>
+        </div>
+        <div class="carousel-item">
+            <div class="carousel-item-inner" id="carousel2">
+                <div>
+                    <h2>Bestseller kitoblar</h2>
+                     <h6 style="color: white; font-size: 26px; font-weight: 900;">Eng ko'p sotilgan kitoblarni ko'ring</h6>
+                    <button class="btn btn-light btn-sm fw-bold" style="color:rgb(20,86,172)">Ko'rish</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#carouselMain" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#carouselMain" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+    </button>
+</div>
+
+
+<div class="catalog-buttons" id="catalogButtons"></div>
+
+<div class="main-content">
+    <div class="filter-box">
+        <h5>Filter</h5>
+        <p class="flabel">Janr</p>
+        <div id="genreFilters"></div>
+        <hr>
+        <p class="flabel">Narx (so'm)</p>
+        <span style="font-size:11px;color:var(--text-muted)">Maksimal: <b id="priceLabel">200 000</b></span>
+        <input type="range" id="priceRange" min="0" max="200000" value="200000" step="5000" oninput="updatePriceFilter(this.value)">
+        <hr>
+        <p class="flabel">Reyting</p>
+        <label><input type="checkbox" value="4" onchange="renderBooks()"> 4 yulduz va yuqori</label>
+        <label><input type="checkbox" value="3" onchange="renderBooks()"> 3 yulduz va yuqori</label>
+        <hr>
+        <button onclick="clearAll()" class="btn btn-outline-danger btn-sm w-100">Tozalash</button>
+    </div>
+
+    <div class="right-side">
+        <div class="top-bar">
+            <p class="result-info" id="resultInfo"></p>
+            <select class="sort-select" id="sortSelect" onchange="renderBooks()">
+                <option value="default">Standart</option>
+                <option value="narx-asc">Narx: arzon-qimmat</option>
+                <option value="narx-desc">Narx: qimmat-arzon</option>
+                <option value="reyting">Reyting</option>
+            </select>
+        </div>
+        <div class="books-wrapper" id="booksWrapper"></div>
+    </div>
+</div>
+
+<footer>2025 Kitob Do'koni - Barcha huquqlar himoyalangan</footer>
+
+<div id="loginOverlay">
+    <div class="login-box">
+        <h5>Admin kirish</h5>
+        <p class="sub">Login va parolni kiriting</p>
+        <div class="lfield">
+            <label>Login</label>
+            <input type="text" id="loginUser" placeholder="Login" autocomplete="off">
+        </div>
+        <div class="lfield">
+            <label>Parol</label>
+            <input type="password" id="loginPass" placeholder="Parol" onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+        <div class="login-err" id="loginErr">Login yoki parol xato!</div>
+        <button class="btn-loginok" onclick="doLogin()">Kirish</button>
+        <button class="btn-logincancel" onclick="closeLogin()">Bekor qilish</button>
+    </div>
+</div>
+
+<div id="adminOverlay">
+    <div class="admin-panel">
+        <div class="admin-top">
+            <h4>Admin Panel</h4>
+            <div class="admin-top-btns">
+                <button class="btn-logout" onclick="logoutAdmin()">Chiqish</button>
+                <button class="btn-close" onclick="closeAdmin()">x</button>
+            </div>
+        </div>
+
+        <div class="admin-tabs">
+            <button class="a-tab active" onclick="switchTab('add', this)">Kitob qo'shish</button>
+            <button class="a-tab" onclick="switchTab('prices', this)">Narxlarni o'zgartirish</button>
+        </div>
+
+        <div class="a-section active" id="tab-add">
+            <div class="form-grid">
+                <div class="fgroup">
+                    <label>Kitob nomi</label>
+                    <input type="text" id="f_title" placeholder="Kitob nomi">
+                </div>
+                <div class="fgroup">
+                    <label>Muallif</label>
+                    <input type="text" id="f_author" placeholder="Muallif ismi">
+                </div>
+                <div class="fgroup">
+                    <label>Janr</label>
+                    <select id="f_janr">
+                        <option value="">-- Janr tanlang --</option>
+                        <option>Badiiy adabiyot</option>
+                        <option>Fantastika</option>
+                        <option>Bolalar</option>
+                        <option>Tarix</option>
+                        <option>Biznes</option>
+                        <option>Ilm-fan</option>
+                        <option>Detektiv</option>
+                        <option>Biografiya</option>
+                        <option>Psixologiya</option>
+                        <option>Romantika</option>
+                        <option>Poeziya</option>
+                        <option>Texnologiya</option>
+                    </select>
+                </div>
+                <div class="fgroup">
+                    <label>Narx (so'm)</label>
+                    <input type="number" id="f_narx" placeholder="50000">
+                </div>
+                <div class="fgroup">
+                    <label>Reyting (1-5)</label>
+                    <input type="number" id="f_reyting" placeholder="4.5" min="1" max="5" step="0.1">
+                </div>
+                <div class="fgroup">
+                    <label>Muqova rangi (rasm bo'lmasa)</label>
+                    <input type="color" id="f_rang" value="#1e3a5f">
+                </div>
+            </div>
+
+            <div style="margin-top:14px">
+                <label style="font-size:12px;font-weight:bold;display:block;margin-bottom:6px;color:var(--text)">Muqova rasmi (ixtiyoriy)</label>
+                <div class="file-upload-area" onclick="document.getElementById('f_img').click()">
+                    <input type="file" id="f_img" accept="image/*" onchange="previewImg(this)">
+                    <p id="uploadHint">Rasm tanlash uchun bosing (JPG, PNG)</p>
+                    <img id="imgPreview" src="" alt="preview">
+                </div>
+            </div>
+
+            <button class="btn-save" onclick="saveBook()">Saqlash</button>
+            <p class="save-ok" id="addOk">Kitob qo'shildi!</p>
+        </div>
+
+        <div class="a-section" id="tab-prices">
+            <input class="price-search" type="text" id="priceSearch" placeholder="Kitob qidirish..." oninput="renderPriceTable()">
+            <div style="overflow-x:auto">
+                <table class="ptable">
+                    <thead>
+                        <tr>
+                            <th>Kitob nomi</th>
+                            <th>Muallif</th>
+                            <th>Janr</th>
+                            <th>Joriy narx</th>
+                            <th>Yangi narx</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="priceTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- RO'YXATDAN O'TISH OVERLAY -->
+<div id="registerOverlay">
+    <div class="register-box">
+        <div class="register-icon"></div>
+        <h5>Kitobni ko'rish uchun ro'yxatdan o'ting</h5>
+        <p class="sub">Faqat bir marta kiritish kifoya!</p>
+        <div class="lfield">
+            <label>Username</label>
+            <input type="text" id="regUsername" placeholder="Foydalanuvchi nomi" autocomplete="off">
+        </div>
+        <div class="lfield">
+            <label>Email</label>
+            <input type="email" id="regEmail" placeholder="example@email.com" autocomplete="off" onkeydown="if(event.key==='Enter')doRegister()">
+        </div>
+        <div class="login-err" id="registerErr"></div>
+        <button class="btn-loginok" onclick="doRegister()">Ro'yxatdan o'tish</button>
+        <button class="btn-logincancel" onclick="closeRegister()">Bekor qilish</button>
+    </div>
+</div>
+
+<!-- KITOB MODAL -->
+<div id="bookModal">
+    <div class="modal-box">
+        <button class="modal-close" onclick="closeModal()"></button>
+        <div class="modal-inner">
+            <div class="modal-cover" id="modalCover"></div>
+            <div class="modal-details">
+                <span class="modal-badge" id="modalJanr"></span>
+                <h3 id="modalTitle"></h3>
+                <p class="modal-author" id="modalAuthor"></p>
+                <div class="modal-stars" id="modalStars"></div>
+                <div class="modal-price" id="modalPrice"></div>
+                <p class="modal-desc" id="modalDesc"></p>
+                <button class="btn-savat modal-savat-btn" id="modalSavatBtn"> Savatga qo'shish</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
